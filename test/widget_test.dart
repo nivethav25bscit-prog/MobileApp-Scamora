@@ -11,6 +11,7 @@ import 'package:scamora/navigation/app_navigator.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/loading_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
+import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_details_screen.dart';
@@ -190,6 +191,40 @@ void main() {
     await tester.tap(find.text('Emergency Help'));
     await tester.pumpAndSettle();
     expect(find.text('Emergency Scam Response'), findsOneWidget);
+  });
+
+  testWidgets('QuizScreen tracks score, shows explanations, results, and retries', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: QuizScreen(questions: quizQuestions.take(2).toList()),
+      ),
+    );
+
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+    await tester.tap(find.text(quizQuestions[0].correctAnswer));
+    await tester.pump();
+    expect(find.text('Correct Answer'), findsOneWidget);
+    expect(find.text(quizQuestions[0].explanation), findsOneWidget);
+
+    await tester.tap(find.text('Next Question'));
+    await tester.pump();
+    expect(find.text('Question 2 of 2'), findsOneWidget);
+
+    final wrongIndex = (quizQuestions[1].correctIndex + 1) % 4;
+    await tester.tap(find.text(quizQuestions[1].options[wrongIndex]));
+    await tester.pump();
+    expect(find.text('Explanation'), findsOneWidget);
+
+    await tester.tap(find.text('See Results'));
+    await tester.pump();
+    expect(find.text('You scored 1 out of 2 (50%)'), findsOneWidget);
+
+    await tester.tap(find.text('Retry Quiz'));
+    await tester.pump();
+    expect(find.text('Question 1 of 2'), findsOneWidget);
   });
 
   testWidgets('Full local auth flow: Register -> AppStack -> Logout -> Login', (

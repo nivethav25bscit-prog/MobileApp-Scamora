@@ -3,6 +3,7 @@ import '../context/auth_context.dart';
 import '../data/scam_categories.dart';
 import '../theme/theme.dart';
 import '../widgets/scam_category_card.dart';
+import 'quiz_screen.dart';
 import 'rights_screen.dart';
 import 'scam_details_screen.dart';
 
@@ -86,6 +87,14 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const RightScreen(),
+      ),
+    );
+  }
+
+  void _openQuizScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const QuizScreen(),
       ),
     );
   }
@@ -392,6 +401,60 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Icon(
                           Icons.chevron_right_rounded,
                           color: ScamoraColors.emeraldGreen,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: ScamoraSpacing.md),
+
+                // Interactive Quiz quick access card
+                InkWell(
+                  borderRadius: ScamoraRadius.card,
+                  onTap: _openQuizScreen,
+                  child: Container(
+                    padding: const EdgeInsets.all(ScamoraSpacing.md),
+                    decoration: BoxDecoration(
+                      color: ScamoraColors.deepNavy,
+                      borderRadius: ScamoraRadius.card,
+                      border: Border.all(
+                        color: ScamoraColors.neonCyan.withValues(alpha: 0.45),
+                      ),
+                      boxShadow: ScamoraShadows.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(ScamoraSpacing.sm + 2),
+                          decoration: BoxDecoration(
+                            color: ScamoraColors.neonCyan.withValues(alpha: 0.14),
+                            borderRadius: ScamoraRadius.button,
+                          ),
+                          child: const Icon(
+                            Icons.quiz_outlined,
+                            color: ScamoraColors.neonCyan,
+                          ),
+                        ),
+                        const SizedBox(width: ScamoraSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Scam Awareness Quiz',
+                                style: ScamoraTypography.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Test your knowledge across 20 real-world scam scenarios.',
+                                style: ScamoraTypography.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: ScamoraColors.neonCyan,
                         ),
                       ],
                     ),
