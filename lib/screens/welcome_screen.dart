@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
 import 'login_screen.dart';
+import 'register_screen.dart';
 
 /// Futuristic dark WelcomeScreen for Scamora.
 class WelcomeScreen extends StatelessWidget {
@@ -13,25 +14,6 @@ class WelcomeScreen extends StatelessWidget {
 
   final VoidCallback? onLoginPressed;
   final VoidCallback? onRegisterPressed;
-
-  void _showPlaceholderAction(BuildContext context, String actionName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: ScamoraColors.deepNavy,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: ScamoraRadius.button,
-          side: const BorderSide(color: ScamoraColors.neonCyan, width: 1),
-        ),
-        content: Text(
-          '$actionName screen coming soon',
-          style: ScamoraTypography.bodyMedium.copyWith(
-            color: ScamoraColors.white,
-          ),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +185,13 @@ class WelcomeScreen extends StatelessWidget {
                             OutlinedButton(
                               onPressed:
                                   onRegisterPressed ??
-                                  () => _showPlaceholderAction(context, 'Register'),
+                                  () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => const RegisterScreen(),
+                                      ),
+                                    );
+                                  },
                               child: const Text('Register'),
                             ),
                           ],
