@@ -11,6 +11,7 @@ import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/loading_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_details_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 import 'package:scamora/theme/theme.dart';
@@ -151,6 +152,18 @@ void main() {
     await tester.pump();
     expect(find.text('Phishing'), findsOneWidget);
     expect(find.text('UPI Scams'), findsNothing);
+
+    await tester.ensureVisible(find.text('Rights & Responsibilities'));
+    await tester.tap(find.text('Rights & Responsibilities'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RightScreen), findsOneWidget);
+    expect(find.text('Basic Digital Safety Rights'), findsOneWidget);
+    expect(find.text('Privacy Responsibilities'), findsOneWidget);
+    expect(find.text('Safe Online Practices'), findsOneWidget);
+    expect(find.text('Steps When Encountering Scams'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.text('Emergency Help'));
     await tester.tap(find.text('Emergency Help'));
