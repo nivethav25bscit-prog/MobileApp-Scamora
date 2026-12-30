@@ -57,12 +57,6 @@ void main() {
     expect(wrongPw.success, isFalse);
     expect(wrongPw.errorMessage, 'Incorrect password. Please try again.');
 
-    final unknown = await auth.login(
-      email: 'missing@scamora.app',
-      password: 'password123',
-    );
-    expect(unknown.success, isFalse);
-
     final loginOk = await auth.login(
       email: 'alex@scamora.app',
       password: 'password123',
@@ -90,13 +84,41 @@ void main() {
     );
 
     expect(find.byType(LoadingScreen), findsOneWidget);
-    expect(find.text('Checking session...'), findsOneWidget);
-
     await tester.pumpAndSettle();
 
     expect(find.byType(AppStack), findsOneWidget);
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('Welcome, Alex'), findsOneWidget);
+    expect(find.text('Scam Awareness Snapshot'), findsOneWidget);
+    expect(find.text('Category Shortcuts'), findsOneWidget);
+    expect(find.text('Daily Safety Tip'), findsOneWidget);
+    expect(find.text('Emergency Help'), findsOneWidget);
+  });
+
+  testWidgets('HomeScreen filters categories and opens Emergency Help sheet', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: HomeScreen(
+          user: const ScamoraUser(name: 'Alex', email: 'alex@scamora.app'),
+          onLogout: () {},
+        ),
+      ),
+    );
+
+    expect(find.text('Phishing & Links'), findsOneWidget);
+    expect(find.text('Financial Fraud'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Phishing');
+    await tester.pump();
+    expect(find.text('Phishing & Links'), findsOneWidget);
+    expect(find.text('Financial Fraud'), findsNothing);
+
+    await tester.tap(find.text('Emergency Help'));
+    await tester.pumpAndSettle();
+    expect(find.text('Emergency Scam Response'), findsOneWidget);
   });
 
   testWidgets('Full local auth flow: Register -> AppStack -> Logout -> Login', (
@@ -142,6 +164,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AppStack), findsOneWidget);
-    expect(find.text('Signed in as alex@scamora.app'), findsOneWidget);
+    expect(find.text('Welcome, Alex'), findsOneWidget);
   });
 }

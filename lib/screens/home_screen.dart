@@ -2,8 +2,34 @@ import 'package:material_ui/material_ui.dart';
 import '../context/auth_context.dart';
 import '../theme/theme.dart';
 
-/// Initial authenticated screen inside AppStack.
-class HomeScreen extends StatelessWidget {
+class _CategoryShortcut {
+  const _CategoryShortcut({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.accentColor,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color accentColor;
+}
+
+class _StatItem {
+  const _StatItem({
+    required this.value,
+    required this.label,
+    required this.color,
+  });
+
+  final String value;
+  final String label;
+  final Color color;
+}
+
+/// Scamora cybersecurity & legal awareness dashboard.
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.user,
@@ -14,61 +40,568 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onLogout;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ScamoraColors.midnightBlack,
-      appBar: AppBar(
-        title: const Text('SCAMORA'),
-        actions: [
-          IconButton(
-            tooltip: 'Logout',
-            icon: const Icon(Icons.logout_rounded, color: ScamoraColors.skyBlue),
-            onPressed: onLogout,
-          ),
-        ],
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  static const List<_StatItem> _stats = [
+    _StatItem(
+      value: '12',
+      label: 'Scam Types',
+      color: ScamoraColors.neonCyan,
+    ),
+    _StatItem(
+      value: '8',
+      label: 'Legal Rights',
+      color: ScamoraColors.emeraldGreen,
+    ),
+    _StatItem(
+      value: '24/7',
+      label: 'Cyber Helpline',
+      color: ScamoraColors.warningYellow,
+    ),
+  ];
+
+  static const List<_CategoryShortcut> _categories = [
+    _CategoryShortcut(
+      title: 'Phishing & Links',
+      subtitle: 'Spot fake SMS, emails & URLs',
+      icon: Icons.phishing_outlined,
+      accentColor: ScamoraColors.neonCyan,
+    ),
+    _CategoryShortcut(
+      title: 'Financial Fraud',
+      subtitle: 'UPI, OTP & banking scams',
+      icon: Icons.account_balance_wallet_outlined,
+      accentColor: ScamoraColors.emeraldGreen,
+    ),
+    _CategoryShortcut(
+      title: 'Legal Rights',
+      subtitle: 'Victim protections & duties',
+      icon: Icons.gavel_outlined,
+      accentColor: ScamoraColors.skyBlue,
+    ),
+    _CategoryShortcut(
+      title: 'Identity Theft',
+      subtitle: 'KYC, SIM swap & data safety',
+      icon: Icons.badge_outlined,
+      accentColor: ScamoraColors.warningYellow,
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<_CategoryShortcut> get _filteredCategories {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return _categories;
+    return _categories
+        .where(
+          (item) =>
+              item.title.toLowerCase().contains(query) ||
+              item.subtitle.toLowerCase().contains(query),
+        )
+        .toList();
+  }
+
+  void _showCategoryDetail(_CategoryShortcut category) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: ScamoraColors.deepNavy,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: ScamoraRadius.button,
+          side: BorderSide(color: category.accentColor, width: 1),
+        ),
+        content: Text(
+          '${category.title}: ${category.subtitle}',
+          style: ScamoraTypography.bodyMedium.copyWith(color: ScamoraColors.white),
+        ),
       ),
-      body: SafeArea(
-        child: Padding(
+    );
+  }
+
+  void _openEmergencyHelpSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: ScamoraColors.deepNavy,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(ScamoraRadius.xl),
+        ),
+        side: BorderSide(color: ScamoraColors.dangerRed, width: 1),
+      ),
+      builder: (sheetContext) {
+        return Padding(
           padding: const EdgeInsets.all(ScamoraSpacing.lg),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(ScamoraSpacing.lg),
-                decoration: BoxDecoration(
-                  color: ScamoraColors.deepNavy,
-                  borderRadius: ScamoraRadius.card,
-                  border: Border.all(
-                    color: ScamoraColors.neonCyan.withValues(alpha: 0.4),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.emergency_outlined,
+                    color: ScamoraColors.dangerRed,
+                    size: 28,
                   ),
-                  boxShadow: ScamoraShadows.cyanGlow,
+                  const SizedBox(width: ScamoraSpacing.sm),
+                  Text(
+                    'Emergency Scam Response',
+                    style: ScamoraTypography.headlineMedium.copyWith(
+                      color: ScamoraColors.dangerRed,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: ScamoraSpacing.md),
+              const _EmergencyStepTile(
+                step: '1',
+                title: 'Freeze Financial Accounts',
+                description:
+                    'Call your bank immediately to block cards, UPI IDs, and net banking.',
+              ),
+              const SizedBox(height: ScamoraSpacing.sm),
+              const _EmergencyStepTile(
+                step: '2',
+                title: 'Report to Cybercrime Helpline',
+                description:
+                    'Dial 1930 or file an official complaint at cybercrime.gov.in.',
+              ),
+              const SizedBox(height: ScamoraSpacing.sm),
+              const _EmergencyStepTile(
+                step: '3',
+                title: 'Preserve All Evidence',
+                description:
+                    'Save transaction IDs, screenshots, caller numbers, and message logs.',
+              ),
+              const SizedBox(height: ScamoraSpacing.lg),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ScamoraColors.dangerRed,
+                  foregroundColor: ScamoraColors.midnightBlack,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'LEGAL AWARENESS HUB',
-                      style: ScamoraTypography.labelMedium.copyWith(
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: ScamoraSpacing.sm),
-                    Text(
-                      'Welcome, ${user.name}',
-                      style: ScamoraTypography.headlineLarge,
-                    ),
-                    const SizedBox(height: ScamoraSpacing.xs),
-                    Text(
-                      'Signed in as ${user.email}',
-                      style: ScamoraTypography.bodyMedium,
-                    ),
-                  ],
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = _filteredCategories;
+
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: ScamoraColors.midnightBlack,
+        appBar: AppBar(
+          title: Row(
+            children: [
+              const Icon(
+                Icons.shield_outlined,
+                color: ScamoraColors.emeraldGreen,
+                size: 22,
+              ),
+              const SizedBox(width: ScamoraSpacing.sm),
+              Text(
+                'SCAMORA',
+                style: ScamoraTypography.titleLarge.copyWith(
+                  letterSpacing: 2.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
+          actions: [
+            IconButton(
+              tooltip: 'Logout',
+              icon: const Icon(
+                Icons.logout_rounded,
+                color: ScamoraColors.skyBlue,
+              ),
+              onPressed: widget.onLogout,
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(ScamoraSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Welcome message banner
+                Container(
+                  padding: const EdgeInsets.all(ScamoraSpacing.lg),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        ScamoraColors.deepNavy,
+                        ScamoraColors.surfaceElevated,
+                      ],
+                    ),
+                    borderRadius: ScamoraRadius.card,
+                    border: Border.all(
+                      color: ScamoraColors.neonCyan.withValues(alpha: 0.45),
+                    ),
+                    boxShadow: ScamoraShadows.cyanGlow,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'LEGAL AWARENESS DASHBOARD',
+                        style: ScamoraTypography.labelMedium.copyWith(
+                          letterSpacing: 1.4,
+                          color: ScamoraColors.neonCyan,
+                        ),
+                      ),
+                      const SizedBox(height: ScamoraSpacing.sm),
+                      Text(
+                        'Welcome, ${widget.user.name}',
+                        style: ScamoraTypography.headlineLarge,
+                      ),
+                      const SizedBox(height: ScamoraSpacing.xs),
+                      Text(
+                        'Stay Alert. Stay Safe. Explore scam definitions, legal rights, and quick guidance.',
+                        style: ScamoraTypography.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: ScamoraSpacing.lg),
+
+                // Search bar
+                TextField(
+                  controller: _searchController,
+                  style: ScamoraTypography.bodyLarge,
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value;
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Search scam types, rights, or topics...',
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: ScamoraColors.neonCyan,
+                    ),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            tooltip: 'Clear search',
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: ScamoraColors.textSecondary,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {
+                                _searchQuery = '';
+                              });
+                            },
+                          )
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: ScamoraSpacing.lg),
+
+                // Scam awareness statistics
+                Text(
+                  'Scam Awareness Snapshot',
+                  style: ScamoraTypography.titleLarge,
+                ),
+                const SizedBox(height: ScamoraSpacing.sm),
+                Row(
+                  children: [
+                    for (var i = 0; i < _stats.length; i++) ...[
+                      Expanded(child: _StatCard(item: _stats[i])),
+                      if (i < _stats.length - 1)
+                        const SizedBox(width: ScamoraSpacing.sm),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: ScamoraSpacing.lg),
+
+                // Category shortcuts
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Category Shortcuts',
+                      style: ScamoraTypography.titleLarge,
+                    ),
+                    Text(
+                      '${categories.length} topics',
+                      style: ScamoraTypography.bodySmall.copyWith(
+                        color: ScamoraColors.skyBlue,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ScamoraSpacing.sm),
+                if (categories.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(ScamoraSpacing.lg),
+                    decoration: BoxDecoration(
+                      color: ScamoraColors.deepNavy,
+                      borderRadius: ScamoraRadius.card,
+                      border: Border.all(color: ScamoraColors.borderSubtle),
+                    ),
+                    child: Text(
+                      'No categories match "$_searchQuery".',
+                      textAlign: TextAlign.center,
+                      style: ScamoraTypography.bodyMedium,
+                    ),
+                  )
+                else
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: categories.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: ScamoraSpacing.sm,
+                      mainAxisSpacing: ScamoraSpacing.sm,
+                      childAspectRatio: 1.25,
+                    ),
+                    itemBuilder: (context, index) {
+                      final category = categories[index];
+                      return _CategoryCard(
+                        category: category,
+                        onTap: () => _showCategoryDetail(category),
+                      );
+                    },
+                  ),
+                const SizedBox(height: ScamoraSpacing.lg),
+
+                // Daily safety tip
+                Container(
+                  padding: const EdgeInsets.all(ScamoraSpacing.md),
+                  decoration: BoxDecoration(
+                    color: ScamoraColors.deepNavy,
+                    borderRadius: ScamoraRadius.card,
+                    border: Border.all(
+                      color: ScamoraColors.warningYellow.withValues(alpha: 0.55),
+                    ),
+                    boxShadow: ScamoraShadows.sm,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(ScamoraSpacing.sm),
+                        decoration: BoxDecoration(
+                          color: ScamoraColors.warningYellow.withValues(alpha: 0.14),
+                          borderRadius: ScamoraRadius.button,
+                        ),
+                        child: const Icon(
+                          Icons.lightbulb_outline_rounded,
+                          color: ScamoraColors.warningYellow,
+                        ),
+                      ),
+                      const SizedBox(width: ScamoraSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Daily Safety Tip',
+                              style: ScamoraTypography.titleMedium.copyWith(
+                                color: ScamoraColors.warningYellow,
+                              ),
+                            ),
+                            const SizedBox(height: ScamoraSpacing.xs),
+                            Text(
+                              'Never share OTPs, PINs, or remote-access codes. Official banks and courts never ask for credentials over phone or SMS.',
+                              style: ScamoraTypography.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: ScamoraSpacing.lg),
+
+                // Emergency help button
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ScamoraColors.dangerRed,
+                    foregroundColor: ScamoraColors.midnightBlack,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ScamoraSpacing.lg,
+                      vertical: ScamoraSpacing.md,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: ScamoraRadius.button,
+                    ),
+                  ),
+                  onPressed: _openEmergencyHelpSheet,
+                  icon: const Icon(Icons.emergency_outlined),
+                  label: const Text('Emergency Help'),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({required this.item});
+
+  final _StatItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ScamoraSpacing.sm,
+        vertical: ScamoraSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: ScamoraColors.deepNavy,
+        borderRadius: ScamoraRadius.card,
+        border: Border.all(color: item.color.withValues(alpha: 0.4)),
+        boxShadow: ScamoraShadows.sm,
+      ),
+      child: Column(
+        children: [
+          Text(
+            item.value,
+            style: ScamoraTypography.headlineLarge.copyWith(color: item.color),
+          ),
+          const SizedBox(height: ScamoraSpacing.xs),
+          Text(
+            item.label,
+            textAlign: TextAlign.center,
+            style: ScamoraTypography.bodySmall.copyWith(
+              color: ScamoraColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.category,
+    required this.onTap,
+  });
+
+  final _CategoryShortcut category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: ScamoraRadius.card,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(ScamoraSpacing.md),
+        decoration: BoxDecoration(
+          color: ScamoraColors.deepNavy,
+          borderRadius: ScamoraRadius.card,
+          border: Border.all(color: ScamoraColors.borderSubtle),
+          boxShadow: ScamoraShadows.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(ScamoraSpacing.sm),
+              decoration: BoxDecoration(
+                color: category.accentColor.withValues(alpha: 0.14),
+                borderRadius: ScamoraRadius.button,
+              ),
+              child: Icon(
+                category.icon,
+                color: category.accentColor,
+                size: 22,
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  category.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ScamoraTypography.titleMedium,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  category.subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: ScamoraTypography.bodySmall,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmergencyStepTile extends StatelessWidget {
+  const _EmergencyStepTile({
+    required this.step,
+    required this.title,
+    required this.description,
+  });
+
+  final String step;
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 13,
+          backgroundColor: ScamoraColors.dangerRed,
+          child: Text(
+            step,
+            style: ScamoraTypography.labelMedium.copyWith(
+              color: ScamoraColors.midnightBlack,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: ScamoraSpacing.sm + 4),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: ScamoraTypography.titleMedium),
+              const SizedBox(height: 2),
+              Text(description, style: ScamoraTypography.bodySmall),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
