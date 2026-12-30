@@ -1,20 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../context/auth_context.dart';
+import '../data/scam_categories.dart';
 import '../theme/theme.dart';
-
-class _CategoryShortcut {
-  const _CategoryShortcut({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.accentColor,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color accentColor;
-}
 
 class _StatItem {
   const _StatItem({
@@ -49,8 +36,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const List<_StatItem> _stats = [
     _StatItem(
-      value: '12',
-      label: 'Scam Types',
+      value: '9',
+      label: 'Scam Categories',
       color: ScamoraColors.neonCyan,
     ),
     _StatItem(
@@ -65,62 +52,36 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
-  static const List<_CategoryShortcut> _categories = [
-    _CategoryShortcut(
-      title: 'Phishing & Links',
-      subtitle: 'Spot fake SMS, emails & URLs',
-      icon: Icons.phishing_outlined,
-      accentColor: ScamoraColors.neonCyan,
-    ),
-    _CategoryShortcut(
-      title: 'Financial Fraud',
-      subtitle: 'UPI, OTP & banking scams',
-      icon: Icons.account_balance_wallet_outlined,
-      accentColor: ScamoraColors.emeraldGreen,
-    ),
-    _CategoryShortcut(
-      title: 'Legal Rights',
-      subtitle: 'Victim protections & duties',
-      icon: Icons.gavel_outlined,
-      accentColor: ScamoraColors.skyBlue,
-    ),
-    _CategoryShortcut(
-      title: 'Identity Theft',
-      subtitle: 'KYC, SIM swap & data safety',
-      icon: Icons.badge_outlined,
-      accentColor: ScamoraColors.warningYellow,
-    ),
-  ];
-
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
 
-  List<_CategoryShortcut> get _filteredCategories {
+  List<ScamCategory> get _filteredCategories {
     final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return _categories;
-    return _categories
+    if (query.isEmpty) return scamCategories;
+    return scamCategories
         .where(
           (item) =>
               item.title.toLowerCase().contains(query) ||
-              item.subtitle.toLowerCase().contains(query),
+              item.description.toLowerCase().contains(query) ||
+              item.warningLevel.label.toLowerCase().contains(query),
         )
         .toList();
   }
 
-  void _showCategoryDetail(_CategoryShortcut category) {
+  void _showCategoryDetail(ScamCategory category) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: ScamoraColors.deepNavy,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: ScamoraRadius.button,
-          side: BorderSide(color: category.accentColor, width: 1),
+          side: BorderSide(color: category.warningLevel.color, width: 1),
         ),
         content: Text(
-          '${category.title}: ${category.subtitle}',
+          '${category.title} (${category.warningLevel.label} Risk): ${category.description}',
           style: ScamoraTypography.bodyMedium.copyWith(color: ScamoraColors.white),
         ),
       ),
@@ -506,11 +467,13 @@ class _CategoryCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final _CategoryShortcut category;
+  final ScamCategory category;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final accentColor = category.warningLevel.color;
+
     return InkWell(
       borderRadius: ScamoraRadius.card,
       onTap: onTap,
@@ -526,17 +489,42 @@ class _CategoryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              padding: const EdgeInsets.all(ScamoraSpacing.sm),
-              decoration: BoxDecoration(
-                color: category.accentColor.withValues(alpha: 0.14),
-                borderRadius: ScamoraRadius.button,
-              ),
-              child: Icon(
-                category.icon,
-                color: category.accentColor,
-                size: 22,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(ScamoraSpacing.sm),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.14),
+                    borderRadius: ScamoraRadius.button,
+                  ),
+                  child: Icon(
+                    category.icon,
+                    color: accentColor,
+                    size: 20,
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ScamoraSpacing.sm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.14),
+                    borderRadius: ScamoraRadius.pill,
+                    border: Border.all(
+                      color: accentColor.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  child: Text(
+                    category.warningLevel.label,
+                    style: ScamoraTypography.labelMedium.copyWith(
+                      fontSize: 10,
+                      color: accentColor,
+                    ),
+                  ),
+                ),
+              ],
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -549,7 +537,7 @@ class _CategoryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  category.subtitle,
+                  category.description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: ScamoraTypography.bodySmall,

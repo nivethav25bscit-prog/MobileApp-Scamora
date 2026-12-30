@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:scamora/context/auth_context.dart';
+import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_navigator.dart';
 import 'package:scamora/screens/home_screen.dart';
@@ -95,6 +96,25 @@ void main() {
     expect(find.text('Emergency Help'), findsOneWidget);
   });
 
+  test('scamCategories includes all 9 official scam types with warning levels', () {
+    expect(scamCategories.length, 9);
+    final titles = scamCategories.map((c) => c.title).toList();
+    expect(
+      titles,
+      containsAll([
+        'Online Shopping',
+        'UPI Scams',
+        'Phishing',
+        'Job Scams',
+        'Investment Scams',
+        'Lottery Scams',
+        'Social Media',
+        'Banking Scams',
+        'Identity Theft',
+      ]),
+    );
+  });
+
   testWidgets('HomeScreen filters categories and opens Emergency Help sheet', (
     WidgetTester tester,
   ) async {
@@ -108,13 +128,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Phishing & Links'), findsOneWidget);
-    expect(find.text('Financial Fraud'), findsOneWidget);
+    expect(find.text('Online Shopping'), findsOneWidget);
+    expect(find.text('UPI Scams'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'Phishing');
     await tester.pump();
-    expect(find.text('Phishing & Links'), findsOneWidget);
-    expect(find.text('Financial Fraud'), findsNothing);
+    expect(find.text('Phishing'), findsOneWidget);
+    expect(find.text('UPI Scams'), findsNothing);
 
     await tester.tap(find.text('Emergency Help'));
     await tester.pumpAndSettle();
