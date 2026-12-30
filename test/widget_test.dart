@@ -11,7 +11,7 @@ import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/loading_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
-import 'package:scamora/screens/scam_category_detail_screen.dart';
+import 'package:scamora/screens/scam_details_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
@@ -136,8 +136,13 @@ void main() {
 
     await tester.tap(find.text('Online Shopping'));
     await tester.pumpAndSettle();
-    expect(find.byType(ScamCategoryDetailScreen), findsOneWidget);
+    expect(find.byType(ScamDetailsScreen), findsOneWidget);
     expect(find.text('High Warning Level'), findsOneWidget);
+    expect(find.text('Meaning'), findsOneWidget);
+    expect(find.text('How It Works'), findsOneWidget);
+    expect(find.text('Common Warning Signs'), findsOneWidget);
+    expect(find.text('Prevention Methods'), findsOneWidget);
+    expect(find.text('Practical Example'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

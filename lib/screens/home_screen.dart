@@ -3,7 +3,7 @@ import '../context/auth_context.dart';
 import '../data/scam_categories.dart';
 import '../theme/theme.dart';
 import '../widgets/scam_category_card.dart';
-import 'scam_category_detail_screen.dart';
+import 'scam_details_screen.dart';
 
 class _StatItem {
   const _StatItem({
@@ -76,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openCategoryDetail(ScamCategory category) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ScamCategoryDetailScreen(category: category),
+        builder: (_) => ScamDetailsScreen(category: category),
       ),
     );
   }
