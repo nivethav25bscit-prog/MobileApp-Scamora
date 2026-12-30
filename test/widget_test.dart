@@ -11,9 +11,11 @@ import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/loading_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/screens/scam_category_detail_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
+import 'package:scamora/widgets/scam_category_card.dart';
 
 void main() {
   test('ScamoraValidation validates name, email, password, and confirm', () {
@@ -115,7 +117,7 @@ void main() {
     );
   });
 
-  testWidgets('HomeScreen filters categories and opens Emergency Help sheet', (
+  testWidgets('HomeScreen renders ScamCategoryCard list and navigates to details', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -128,14 +130,24 @@ void main() {
       ),
     );
 
+    expect(find.byType(ScamCategoryCard), findsWidgets);
     expect(find.text('Online Shopping'), findsOneWidget);
     expect(find.text('UPI Scams'), findsOneWidget);
+
+    await tester.tap(find.text('Online Shopping'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScamCategoryDetailScreen), findsOneWidget);
+    expect(find.text('High Warning Level'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Phishing');
     await tester.pump();
     expect(find.text('Phishing'), findsOneWidget);
     expect(find.text('UPI Scams'), findsNothing);
 
+    await tester.ensureVisible(find.text('Emergency Help'));
     await tester.tap(find.text('Emergency Help'));
     await tester.pumpAndSettle();
     expect(find.text('Emergency Scam Response'), findsOneWidget);
