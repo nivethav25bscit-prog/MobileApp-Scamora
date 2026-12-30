@@ -6,6 +6,7 @@ import '../widgets/scam_category_card.dart';
 import 'emergency_screen.dart';
 import 'message_checker_screen.dart';
 import 'quiz_screen.dart';
+import 'resource_screen.dart';
 import 'rights_screen.dart';
 import 'scam_details_screen.dart';
 import 'scam_examples_screen.dart';
@@ -122,6 +123,14 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const EmergencyScreen(),
+      ),
+    );
+  }
+
+  void _openResourceScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ResourceScreen(),
       ),
     );
   }
@@ -521,6 +530,61 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Icon(
                           Icons.chevron_right_rounded,
                           color: ScamoraColors.warningYellow,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: ScamoraSpacing.md),
+
+                // Safety Resources quick access card
+                InkWell(
+                  borderRadius: ScamoraRadius.card,
+                  onTap: _openResourceScreen,
+                  child: Container(
+                    padding: const EdgeInsets.all(ScamoraSpacing.md),
+                    decoration: BoxDecoration(
+                      color: ScamoraColors.deepNavy,
+                      borderRadius: ScamoraRadius.card,
+                      border: Border.all(
+                        color: ScamoraColors.electricBlue.withValues(alpha: 0.55),
+                      ),
+                      boxShadow: ScamoraShadows.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(ScamoraSpacing.sm + 2),
+                          decoration: BoxDecoration(
+                            color: ScamoraColors.electricBlue
+                                .withValues(alpha: 0.16),
+                            borderRadius: ScamoraRadius.button,
+                          ),
+                          child: const Icon(
+                            Icons.folder_special_outlined,
+                            color: ScamoraColors.skyBlue,
+                          ),
+                        ),
+                        const SizedBox(width: ScamoraSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Safety Resources',
+                                style: ScamoraTypography.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Official reporting portals, guidelines, and trusted links.',
+                                style: ScamoraTypography.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: ScamoraColors.skyBlue,
                         ),
                       ],
                     ),

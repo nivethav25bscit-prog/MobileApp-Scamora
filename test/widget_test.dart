@@ -15,6 +15,7 @@ import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/message_checker_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/screens/resource_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_details_screen.dart';
 import 'package:scamora/screens/scam_examples_screen.dart';
@@ -277,6 +278,22 @@ void main() {
     expect(find.text('Possible Risk Indicators'), findsOneWidget);
     expect(find.text('Urgency or Account Threat'), findsOneWidget);
     expect(find.text('Suspicious or Unverified Link'), findsOneWidget);
+  });
+
+  testWidgets('ResourceScreen displays organized safety resource sections', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const ResourceScreen(),
+      ),
+    );
+
+    expect(find.text('Safety Resources'), findsOneWidget);
+    expect(find.text('Reporting Information'), findsOneWidget);
+    expect(find.text('Trusted Cybersecurity Awareness'), findsOneWidget);
+    expect(find.text('National Cybercrime Helpline — 1930'), findsOneWidget);
   });
 
   testWidgets('Full local auth flow: Register -> AppStack -> Logout -> Login', (
