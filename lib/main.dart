@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'screens/welcome_screen.dart';
+import 'navigation/app_navigator.dart';
 import 'theme/theme.dart';
 
 void main() {
@@ -15,7 +15,7 @@ class ScamoraApp extends StatelessWidget {
       title: 'Scamora',
       debugShowCheckedModeBanner: false,
       theme: ScamoraTheme.darkTheme,
-      home: const WelcomeScreen(),
+      home: const ScamoraNavigator(),
     );
   }
 }

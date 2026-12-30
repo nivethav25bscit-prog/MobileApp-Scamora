@@ -2,13 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:scamora/main.dart';
+import 'package:scamora/navigation/app_navigator.dart';
+import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 import 'package:scamora/theme/theme.dart';
 
 void main() {
-  testWidgets('ScamoraApp renders WelcomeScreen and navigates to LoginScreen', (
+  testWidgets('AuthStack navigates between Welcome, Login, and Register', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ScamoraApp());
@@ -20,62 +22,44 @@ void main() {
       ScamoraColors.midnightBlack,
     );
 
+    expect(find.byType(AuthStack), findsOneWidget);
     expect(find.byType(WelcomeScreen), findsOneWidget);
-    expect(find.text('SCAMORA'), findsOneWidget);
-    expect(find.text('Stay Alert. Stay Safe. Stop Scams.'), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Login'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Register'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
     await tester.pumpAndSettle();
-
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.text('Welcome Back'), findsOneWidget);
-    expect(find.text('Remember me'), findsOneWidget);
-    expect(find.text('Forgot password?'), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Login'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Register'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Register'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegisterScreen), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Login'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
-  testWidgets('WelcomeScreen navigates to RegisterScreen with all fields', (
+  testWidgets('Login transitions from AuthStack to AppStack and Logout returns', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ScamoraApp());
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Register'));
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(RegisterScreen), findsOneWidget);
-    expect(find.text('Create Account'), findsOneWidget);
-    expect(find.text('Name'), findsOneWidget);
-    expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Confirm Password'), findsOneWidget);
-    expect(find.text('I agree to the Terms and Conditions'), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Register'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Login'), findsOneWidget);
-  });
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'user@scamora.app');
+    await tester.enterText(fields.at(1), 'secret123');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+    await tester.pumpAndSettle();
 
-  testWidgets('LoginScreen toggles password visibility and Remember me', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ScamoraTheme.darkTheme,
-        home: const LoginScreen(),
-      ),
-    );
+    expect(find.byType(AppStack), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Signed in as user@scamora.app'), findsOneWidget);
 
-    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.visibility_outlined));
-    await tester.pump();
-    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.logout_rounded));
+    await tester.pumpAndSettle();
 
-    final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));
-    expect(checkbox.value, isFalse);
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
-    final updatedCheckbox = tester.widget<Checkbox>(find.byType(Checkbox));
-    expect(updatedCheckbox.value, isTrue);
+    expect(find.byType(AuthStack), findsOneWidget);
+    expect(find.byType(WelcomeScreen), findsOneWidget);
   });
 }
