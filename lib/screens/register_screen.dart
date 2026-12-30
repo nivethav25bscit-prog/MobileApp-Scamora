@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
+import '../utils/validation.dart';
 import '../widgets/scamora_primary_button.dart';
 import '../widgets/scamora_text_field.dart';
 import 'login_screen.dart';
@@ -34,6 +35,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _acceptedTerms = false;
+  String? _termsError;
 
   @override
   void dispose() {
@@ -70,15 +72,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   void _handleRegister() {
     FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) {
-      return;
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    if (!_acceptedTerms) {
+      setState(() {
+        _termsError = 'Please accept the Terms and Conditions to continue.';
+      });
+    } else if (_termsError != null) {
+      setState(() {
+        _termsError = null;
+      });
     }
 
-    if (!_acceptedTerms) {
-      _showFeedback(
-        'Please accept the Terms and Conditions to continue.',
-        borderColor: ScamoraColors.warningYellow,
-      );
+    if (!isFormValid || !_acceptedTerms) {
       return;
     }
 
@@ -92,49 +97,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         borderColor: ScamoraColors.emeraldGreen,
       );
     }
-  }
-
-  String? _validateName(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) {
-      return 'Please enter your full name';
-    }
-    if (trimmed.length < 2) {
-      return 'Name must be at least 2 characters';
-    }
-    return null;
-  }
-
-  String? _validateEmail(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) {
-      return 'Please enter your email address';
-    }
-    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!emailPattern.hasMatch(trimmed)) {
-      return 'Please enter a valid email address';
-    }
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please enter a password';
-    }
-    if (value.length < 6) {
-      return 'Password must be at least 6 characters';
-    }
-    return null;
-  }
-
-  String? _validateConfirmPassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please confirm your password';
-    }
-    if (value != _passwordController.text) {
-      return 'Passwords do not match';
-    }
-    return null;
   }
 
   @override
@@ -180,6 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -249,7 +212,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               keyboardType: TextInputType.name,
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.name],
-                              validator: _validateName,
+                              validator: ScamoraValidation.validateName,
                               onFieldSubmitted: (_) {
                                 FocusScope.of(context).requestFocus(_emailFocusNode);
                               },
@@ -265,7 +228,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.email],
-                              validator: _validateEmail,
+                              validator: ScamoraValidation.validateEmail,
                               onFieldSubmitted: (_) {
                                 FocusScope.of(context).requestFocus(_passwordFocusNode);
                               },
@@ -281,7 +244,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               obscureText: _obscurePassword,
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.newPassword],
-                              validator: _validatePassword,
+                              validator: ScamoraValidation.validatePassword,
                               onFieldSubmitted: (_) {
                                 FocusScope.of(context)
                                     .requestFocus(_confirmPasswordFocusNode);
@@ -314,7 +277,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               obscureText: _obscureConfirmPassword,
                               textInputAction: TextInputAction.done,
                               autofillHints: const [AutofillHints.newPassword],
-                              validator: _validateConfirmPassword,
+                              validator: (value) =>
+                                  ScamoraValidation.validateConfirmPassword(
+                                    value,
+                                    _passwordController.text,
+                                  ),
                               onFieldSubmitted: (_) => _handleRegister(),
                               suffixIcon: IconButton(
                                 tooltip: _obscureConfirmPassword
@@ -342,6 +309,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               onTap: () {
                                 setState(() {
                                   _acceptedTerms = !_acceptedTerms;
+                                  if (_acceptedTerms) {
+                                    _termsError = null;
+                                  }
                                 });
                               },
                               child: Row(
@@ -361,6 +331,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       onChanged: (value) {
                                         setState(() {
                                           _acceptedTerms = value ?? false;
+                                          if (_acceptedTerms) {
+                                            _termsError = null;
+                                          }
                                         });
                                       },
                                     ),
@@ -377,6 +350,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ],
                               ),
                             ),
+                            if (_termsError != null) ...[
+                              const SizedBox(height: ScamoraSpacing.xs),
+                              Text(
+                                _termsError!,
+                                style: ScamoraTypography.bodySmall.copyWith(
+                                  color: ScamoraColors.dangerRed,
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: ScamoraSpacing.lg),
 
                             // Register button

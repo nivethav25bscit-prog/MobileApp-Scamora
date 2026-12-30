@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
+import '../utils/validation.dart';
 import '../widgets/scamora_primary_button.dart';
 import '../widgets/scamora_text_field.dart';
 import 'register_screen.dart';
@@ -72,28 +73,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  String? _validateEmail(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) {
-      return 'Please enter your email address';
-    }
-    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!emailPattern.hasMatch(trimmed)) {
-      return 'Please enter a valid email address';
-    }
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Please enter your password';
-    }
-    if (value.length < 6) {
-      return 'Password must be at least 6 characters';
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -137,6 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -206,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
                               autofillHints: const [AutofillHints.email],
-                              validator: _validateEmail,
+                              validator: ScamoraValidation.validateEmail,
                               onFieldSubmitted: (_) {
                                 FocusScope.of(context).requestFocus(_passwordFocusNode);
                               },
@@ -222,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               obscureText: _obscurePassword,
                               textInputAction: TextInputAction.done,
                               autofillHints: const [AutofillHints.password],
-                              validator: _validatePassword,
+                              validator: ScamoraValidation.validatePassword,
                               onFieldSubmitted: (_) => _handleLogin(),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
