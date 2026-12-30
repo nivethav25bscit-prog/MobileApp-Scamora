@@ -6,6 +6,7 @@ import '../widgets/scam_category_card.dart';
 import 'quiz_screen.dart';
 import 'rights_screen.dart';
 import 'scam_details_screen.dart';
+import 'scam_examples_screen.dart';
 
 class _StatItem {
   const _StatItem({
@@ -95,6 +96,14 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const QuizScreen(),
+      ),
+    );
+  }
+
+  void _openExamplesScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ScamExamplesScreen(),
       ),
     );
   }
@@ -455,6 +464,60 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Icon(
                           Icons.chevron_right_rounded,
                           color: ScamoraColors.neonCyan,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: ScamoraSpacing.md),
+
+                // Real-Life Scam Examples quick access card
+                InkWell(
+                  borderRadius: ScamoraRadius.card,
+                  onTap: _openExamplesScreen,
+                  child: Container(
+                    padding: const EdgeInsets.all(ScamoraSpacing.md),
+                    decoration: BoxDecoration(
+                      color: ScamoraColors.deepNavy,
+                      borderRadius: ScamoraRadius.card,
+                      border: Border.all(
+                        color: ScamoraColors.skyBlue.withValues(alpha: 0.45),
+                      ),
+                      boxShadow: ScamoraShadows.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(ScamoraSpacing.sm + 2),
+                          decoration: BoxDecoration(
+                            color: ScamoraColors.skyBlue.withValues(alpha: 0.14),
+                            borderRadius: ScamoraRadius.button,
+                          ),
+                          child: const Icon(
+                            Icons.mark_chat_read_outlined,
+                            color: ScamoraColors.skyBlue,
+                          ),
+                        ),
+                        const SizedBox(width: ScamoraSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Real-Life Scam Examples',
+                                style: ScamoraTypography.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Inspect fake messages, job offers, links, and payment traps.',
+                                style: ScamoraTypography.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: ScamoraColors.skyBlue,
                         ),
                       ],
                     ),

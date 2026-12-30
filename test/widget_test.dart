@@ -15,6 +15,7 @@ import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_details_screen.dart';
+import 'package:scamora/screens/scam_examples_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
@@ -225,6 +226,22 @@ void main() {
     await tester.tap(find.text('Retry Quiz'));
     await tester.pump();
     expect(find.text('Question 1 of 2'), findsOneWidget);
+  });
+
+  testWidgets('ScamExamplesScreen displays all 4 realistic scam examples', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const ScamExamplesScreen(),
+      ),
+    );
+
+    expect(find.text('Real-Life Scam Examples'), findsOneWidget);
+    expect(find.text('Urgent Bank KYC Suspension SMS'), findsOneWidget);
+    expect(find.text('High-Pay Telegram Task Offer'), findsOneWidget);
+    expect(find.text('Warning Signs'), findsWidgets);
   });
 
   testWidgets('Full local auth flow: Register -> AppStack -> Logout -> Login', (
