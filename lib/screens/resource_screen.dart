@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../context/bookmarks_context.dart';
 import '../theme/theme.dart';
 
 class _ResourceItem {
@@ -30,7 +31,12 @@ class _ResourceSection {
 /// ResourceScreen containing trusted cybersecurity awareness resources,
 /// reporting information, safety guidelines, and useful official links.
 class ResourceScreen extends StatelessWidget {
-  const ResourceScreen({super.key});
+  const ResourceScreen({
+    super.key,
+    this.bookmarksContext,
+  });
+
+  final BookmarksContext? bookmarksContext;
 
   static const List<_ResourceSection> _sections = [
     _ResourceSection(
@@ -181,7 +187,10 @@ class ResourceScreen extends StatelessWidget {
               );
             }
 
-            return _ResourceSectionCard(section: _sections[index - 1]);
+            return _ResourceSectionCard(
+              section: _sections[index - 1],
+              bookmarksContext: bookmarksContext,
+            );
           },
         ),
       ),
@@ -190,9 +199,13 @@ class ResourceScreen extends StatelessWidget {
 }
 
 class _ResourceSectionCard extends StatelessWidget {
-  const _ResourceSectionCard({required this.section});
+  const _ResourceSectionCard({
+    required this.section,
+    this.bookmarksContext,
+  });
 
   final _ResourceSection section;
+  final BookmarksContext? bookmarksContext;
 
   @override
   Widget build(BuildContext context) {
@@ -237,6 +250,7 @@ class _ResourceSectionCard extends StatelessWidget {
             _ResourceRow(
               item: section.items[i],
               accentColor: section.accentColor,
+              bookmarksContext: bookmarksContext,
             ),
             if (i < section.items.length - 1)
               const SizedBox(height: ScamoraSpacing.sm),
@@ -251,13 +265,17 @@ class _ResourceRow extends StatelessWidget {
   const _ResourceRow({
     required this.item,
     required this.accentColor,
+    this.bookmarksContext,
   });
 
   final _ResourceItem item;
   final Color accentColor;
+  final BookmarksContext? bookmarksContext;
 
   @override
   Widget build(BuildContext context) {
+    final bookmarkId = 'article_${item.title.toLowerCase().replaceAll(' ', '_')}';
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(ScamoraSpacing.sm + 4),
@@ -297,6 +315,36 @@ class _ResourceRow extends StatelessWidget {
                   ),
                 ),
               ],
+              if (bookmarksContext != null)
+                ListenableBuilder(
+                  listenable: bookmarksContext!,
+                  builder: (context, _) {
+                    final saved = bookmarksContext!.isBookmarked(bookmarkId);
+                    return IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: saved ? 'Remove bookmark' : 'Bookmark article',
+                      icon: Icon(
+                        saved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 20,
+                        color: saved
+                            ? ScamoraColors.emeraldGreen
+                            : ScamoraColors.textMuted,
+                      ),
+                      onPressed: () {
+                        bookmarksContext!.toggleBookmark(
+                          BookmarkItem(
+                            id: bookmarkId,
+                            type: BookmarkType.article,
+                            title: item.title,
+                            subtitle: item.detail,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
             ],
           ),
           const SizedBox(height: 4),

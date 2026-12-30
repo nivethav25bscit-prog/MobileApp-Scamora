@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../context/auth_context.dart';
+import '../context/bookmarks_context.dart';
 import '../screens/home_screen.dart';
 import '../screens/loading_screen.dart';
 import '../screens/login_screen.dart';
@@ -81,9 +82,11 @@ class AppStack extends StatelessWidget {
   const AppStack({
     super.key,
     required this.authContext,
+    required this.bookmarksContext,
   });
 
   final AuthContext authContext;
+  final BookmarksContext bookmarksContext;
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +101,7 @@ class AppStack extends StatelessWidget {
               builder: (_) => HomeScreen(
                 user: authContext.currentUser!,
                 onLogout: () => authContext.logout(),
+                bookmarksContext: bookmarksContext,
               ),
             );
         }
@@ -111,9 +115,11 @@ class ScamoraNavigator extends StatefulWidget {
   const ScamoraNavigator({
     super.key,
     this.authContext,
+    this.bookmarksContext,
   });
 
   final AuthContext? authContext;
+  final BookmarksContext? bookmarksContext;
 
   @override
   State<ScamoraNavigator> createState() => _ScamoraNavigatorState();
@@ -121,20 +127,28 @@ class ScamoraNavigator extends StatefulWidget {
 
 class _ScamoraNavigatorState extends State<ScamoraNavigator> {
   late final AuthContext _authContext;
+  late final BookmarksContext _bookmarksContext;
   late final bool _ownsAuthContext;
+  late final bool _ownsBookmarksContext;
 
   @override
   void initState() {
     super.initState();
     _ownsAuthContext = widget.authContext == null;
+    _ownsBookmarksContext = widget.bookmarksContext == null;
     _authContext = widget.authContext ?? AuthContext();
+    _bookmarksContext = widget.bookmarksContext ?? BookmarksContext();
     _authContext.loadSession();
+    _bookmarksContext.loadBookmarks();
   }
 
   @override
   void dispose() {
     if (_ownsAuthContext) {
       _authContext.dispose();
+    }
+    if (_ownsBookmarksContext) {
+      _bookmarksContext.dispose();
     }
     super.dispose();
   }
@@ -148,7 +162,10 @@ class _ScamoraNavigatorState extends State<ScamoraNavigator> {
           return const LoadingScreen();
         }
         if (_authContext.isAuthenticated) {
-          return AppStack(authContext: _authContext);
+          return AppStack(
+            authContext: _authContext,
+            bookmarksContext: _bookmarksContext,
+          );
         }
         return AuthStack(authContext: _authContext);
       },

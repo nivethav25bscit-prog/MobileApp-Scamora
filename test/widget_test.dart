@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:scamora/context/auth_context.dart';
+import 'package:scamora/context/bookmarks_context.dart';
 import 'package:scamora/data/quiz_questions.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_navigator.dart';
+import 'package:scamora/screens/bookmarks_screen.dart';
 import 'package:scamora/screens/emergency_screen.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/loading_screen.dart';
@@ -294,6 +296,65 @@ void main() {
     expect(find.text('Reporting Information'), findsOneWidget);
     expect(find.text('Trusted Cybersecurity Awareness'), findsOneWidget);
     expect(find.text('National Cybercrime Helpline — 1930'), findsOneWidget);
+  });
+
+  test('BookmarksContext persists categories, tips, and articles', () async {
+    final storage = InMemoryAuthStorage();
+    final bookmarks = BookmarksContext(storage: storage);
+
+    await bookmarks.toggleBookmark(
+      const BookmarkItem(
+        id: 'category_upi',
+        type: BookmarkType.category,
+        title: 'UPI Scams',
+        subtitle: 'Fraudulent collect requests and fake QR codes.',
+      ),
+    );
+    await bookmarks.toggleBookmark(
+      const BookmarkItem(
+        id: 'tip_otp',
+        type: BookmarkType.tip,
+        title: 'OTP Protection',
+        subtitle: 'Never share OTPs.',
+      ),
+    );
+
+    expect(bookmarks.items.length, 2);
+
+    final restored = BookmarksContext(storage: storage);
+    await restored.loadBookmarks();
+    expect(restored.items.length, 2);
+    expect(restored.isBookmarked('category_upi'), isTrue);
+    expect(restored.isBookmarked('tip_otp'), isTrue);
+  });
+
+  testWidgets('BookmarksScreen displays saved items and removes them', (
+    WidgetTester tester,
+  ) async {
+    final bookmarks = BookmarksContext();
+    await bookmarks.toggleBookmark(
+      const BookmarkItem(
+        id: 'category_upi',
+        type: BookmarkType.category,
+        title: 'UPI Scams',
+        subtitle: 'Fraudulent collect requests and fake QR codes.',
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: BookmarksScreen(bookmarksContext: bookmarks),
+      ),
+    );
+
+    expect(find.text('Saved Bookmarks'), findsOneWidget);
+    expect(find.text('UPI Scams'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.bookmark_remove_outlined));
+    await tester.pump();
+
+    expect(find.text('No Bookmarks Yet'), findsOneWidget);
   });
 
   testWidgets('Full local auth flow: Register -> AppStack -> Logout -> Login', (

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import '../context/auth_context.dart';
+import '../context/bookmarks_context.dart';
 import '../data/scam_categories.dart';
 import '../theme/theme.dart';
 import '../widgets/scam_category_card.dart';
+import 'bookmarks_screen.dart';
 import 'emergency_screen.dart';
 import 'message_checker_screen.dart';
 import 'quiz_screen.dart';
@@ -29,18 +31,32 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.user,
     required this.onLogout,
+    this.bookmarksContext,
   });
 
   final ScamoraUser user;
   final VoidCallback onLogout;
+  final BookmarksContext? bookmarksContext;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late final BookmarksContext _bookmarksContext;
+  late final bool _ownsBookmarksContext;
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsBookmarksContext = widget.bookmarksContext == null;
+    _bookmarksContext = widget.bookmarksContext ?? BookmarksContext();
+    if (_ownsBookmarksContext) {
+      _bookmarksContext.loadBookmarks();
+    }
+  }
 
   static const List<_StatItem> _stats = [
     _StatItem(
@@ -62,6 +78,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    if (_ownsBookmarksContext) {
+      _bookmarksContext.dispose();
+    }
     _searchController.dispose();
     super.dispose();
   }
@@ -82,7 +101,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openCategoryDetail(ScamCategory category) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ScamDetailsScreen(category: category),
+        builder: (_) => ScamDetailsScreen(
+          category: category,
+          bookmarksContext: _bookmarksContext,
+        ),
       ),
     );
   }
@@ -130,7 +152,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openResourceScreen() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const ResourceScreen(),
+        builder: (_) => ResourceScreen(bookmarksContext: _bookmarksContext),
+      ),
+    );
+  }
+
+  void _openBookmarksScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BookmarksScreen(bookmarksContext: _bookmarksContext),
       ),
     );
   }
@@ -162,6 +192,14 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           actions: [
+            IconButton(
+              tooltip: 'Saved Bookmarks',
+              icon: const Icon(
+                Icons.bookmarks_outlined,
+                color: ScamoraColors.neonCyan,
+              ),
+              onPressed: _openBookmarksScreen,
+            ),
             IconButton(
               tooltip: 'Logout',
               icon: const Icon(
@@ -622,11 +660,50 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Daily Safety Tip',
-                              style: ScamoraTypography.titleMedium.copyWith(
-                                color: ScamoraColors.warningYellow,
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Daily Safety Tip',
+                                  style: ScamoraTypography.titleMedium.copyWith(
+                                    color: ScamoraColors.warningYellow,
+                                  ),
+                                ),
+                                ListenableBuilder(
+                                  listenable: _bookmarksContext,
+                                  builder: (context, _) {
+                                    const tipId = 'tip_otp_safety';
+                                    final saved =
+                                        _bookmarksContext.isBookmarked(tipId);
+                                    return IconButton(
+                                      visualDensity: VisualDensity.compact,
+                                      tooltip: saved
+                                          ? 'Remove tip bookmark'
+                                          : 'Bookmark safety tip',
+                                      icon: Icon(
+                                        saved
+                                            ? Icons.bookmark_rounded
+                                            : Icons.bookmark_border_rounded,
+                                        size: 20,
+                                        color: saved
+                                            ? ScamoraColors.warningYellow
+                                            : ScamoraColors.textMuted,
+                                      ),
+                                      onPressed: () {
+                                        _bookmarksContext.toggleBookmark(
+                                          const BookmarkItem(
+                                            id: tipId,
+                                            type: BookmarkType.tip,
+                                            title: 'Daily Safety Tip: OTP Protection',
+                                            subtitle:
+                                                'Never share OTPs, PINs, or remote-access codes. Official banks and courts never ask for credentials over phone or SMS.',
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
+                              ],
                             ),
                             const SizedBox(height: ScamoraSpacing.xs),
                             Text(

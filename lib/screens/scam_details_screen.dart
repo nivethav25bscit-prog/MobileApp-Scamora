@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../context/bookmarks_context.dart';
 import '../data/scam_categories.dart';
 import '../theme/theme.dart';
 
@@ -8,18 +9,51 @@ class ScamDetailsScreen extends StatelessWidget {
   const ScamDetailsScreen({
     super.key,
     required this.category,
+    this.bookmarksContext,
   });
 
   final ScamCategory category;
+  final BookmarksContext? bookmarksContext;
 
   @override
   Widget build(BuildContext context) {
     final accentColor = category.warningLevel.color;
+    final bookmarkId = 'category_${category.id}';
 
     return Scaffold(
       backgroundColor: ScamoraColors.midnightBlack,
       appBar: AppBar(
         title: Text(category.title),
+        actions: [
+          if (bookmarksContext != null)
+            ListenableBuilder(
+              listenable: bookmarksContext!,
+              builder: (context, _) {
+                final saved = bookmarksContext!.isBookmarked(bookmarkId);
+                return IconButton(
+                  tooltip: saved ? 'Remove bookmark' : 'Bookmark category',
+                  icon: Icon(
+                    saved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color: saved
+                        ? ScamoraColors.neonCyan
+                        : ScamoraColors.skyBlue,
+                  ),
+                  onPressed: () {
+                    bookmarksContext!.toggleBookmark(
+                      BookmarkItem(
+                        id: bookmarkId,
+                        type: BookmarkType.category,
+                        title: category.title,
+                        subtitle: category.description,
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
