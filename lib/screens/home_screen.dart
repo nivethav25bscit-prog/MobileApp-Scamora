@@ -3,6 +3,7 @@ import '../context/auth_context.dart';
 import '../data/scam_categories.dart';
 import '../theme/theme.dart';
 import '../widgets/scam_category_card.dart';
+import 'message_checker_screen.dart';
 import 'quiz_screen.dart';
 import 'rights_screen.dart';
 import 'scam_details_screen.dart';
@@ -104,6 +105,14 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const ScamExamplesScreen(),
+      ),
+    );
+  }
+
+  void _openMessageCheckerScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const MessageCheckerScreen(),
       ),
     );
   }
@@ -518,6 +527,61 @@ class _HomeScreenState extends State<HomeScreen> {
                         const Icon(
                           Icons.chevron_right_rounded,
                           color: ScamoraColors.skyBlue,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: ScamoraSpacing.md),
+
+                // Suspicious Message Checker quick access card
+                InkWell(
+                  borderRadius: ScamoraRadius.card,
+                  onTap: _openMessageCheckerScreen,
+                  child: Container(
+                    padding: const EdgeInsets.all(ScamoraSpacing.md),
+                    decoration: BoxDecoration(
+                      color: ScamoraColors.deepNavy,
+                      borderRadius: ScamoraRadius.card,
+                      border: Border.all(
+                        color: ScamoraColors.warningYellow.withValues(alpha: 0.45),
+                      ),
+                      boxShadow: ScamoraShadows.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(ScamoraSpacing.sm + 2),
+                          decoration: BoxDecoration(
+                            color: ScamoraColors.warningYellow
+                                .withValues(alpha: 0.14),
+                            borderRadius: ScamoraRadius.button,
+                          ),
+                          child: const Icon(
+                            Icons.manage_search_rounded,
+                            color: ScamoraColors.warningYellow,
+                          ),
+                        ),
+                        const SizedBox(width: ScamoraSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Suspicious Message Checker',
+                                style: ScamoraTypography.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Paste an SMS, email, or link for rule-based risk analysis.',
+                                style: ScamoraTypography.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: ScamoraColors.warningYellow,
                         ),
                       ],
                     ),

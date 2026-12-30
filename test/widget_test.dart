@@ -11,6 +11,7 @@ import 'package:scamora/navigation/app_navigator.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/loading_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
+import 'package:scamora/screens/message_checker_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
@@ -242,6 +243,34 @@ void main() {
     expect(find.text('Urgent Bank KYC Suspension SMS'), findsOneWidget);
     expect(find.text('High-Pay Telegram Task Offer'), findsOneWidget);
     expect(find.text('Warning Signs'), findsWidgets);
+  });
+
+  testWidgets('MessageCheckerScreen analyzes suspicious text and shows disclaimer', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const MessageCheckerScreen(),
+      ),
+    );
+
+    expect(
+      find.textContaining('Results cannot guarantee scam detection'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byType(TextField),
+      'URGENT: Your account is blocked. Verify KYC at http://bank-verify.xyz and share OTP.',
+    );
+    await tester.tap(find.text('Analyze Message'));
+    await tester.pump();
+
+    expect(find.text('High Risk Indicators Found'), findsOneWidget);
+    expect(find.text('Possible Risk Indicators'), findsOneWidget);
+    expect(find.text('Urgency or Account Threat'), findsOneWidget);
+    expect(find.text('Suspicious or Unverified Link'), findsOneWidget);
   });
 
   testWidgets('Full local auth flow: Register -> AppStack -> Logout -> Login', (
