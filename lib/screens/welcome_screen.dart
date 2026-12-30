@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
+import 'login_screen.dart';
 
 /// Futuristic dark WelcomeScreen for Scamora.
 class WelcomeScreen extends StatelessWidget {
@@ -188,7 +189,13 @@ class WelcomeScreen extends StatelessWidget {
                               child: ElevatedButton(
                                 onPressed:
                                     onLoginPressed ??
-                                    () => _showPlaceholderAction(context, 'Login'),
+                                    () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => const LoginScreen(),
+                                        ),
+                                      );
+                                    },
                                 child: const Text('Login'),
                               ),
                             ),
