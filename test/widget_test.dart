@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:scamora/context/auth_context.dart';
+import 'package:scamora/data/quiz_questions.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_navigator.dart';
@@ -97,6 +98,26 @@ void main() {
     expect(find.text('Category Shortcuts'), findsOneWidget);
     expect(find.text('Daily Safety Tip'), findsOneWidget);
     expect(find.text('Emergency Help'), findsOneWidget);
+  });
+
+  test('quizQuestions contains 20 questions across all 5 topics', () {
+    expect(quizQuestions.length, greaterThanOrEqualTo(20));
+    final topics = quizQuestions.map((q) => q.topic).toSet();
+    expect(
+      topics,
+      containsAll([
+        'UPI Fraud',
+        'Phishing',
+        'Fake Jobs',
+        'OTP Theft',
+        'Online Shopping Scams',
+      ]),
+    );
+    for (final q in quizQuestions) {
+      expect(q.options.length, 4);
+      expect(q.correctIndex, inInclusiveRange(0, 3));
+      expect(q.explanation, isNotEmpty);
+    }
   });
 
   test('scamCategories includes all 9 official scam types with warning levels', () {
