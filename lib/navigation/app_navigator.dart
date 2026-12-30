@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../context/auth_context.dart';
 import '../screens/home_screen.dart';
+import '../screens/loading_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/welcome_screen.dart';
@@ -143,6 +144,9 @@ class _ScamoraNavigatorState extends State<ScamoraNavigator> {
     return ListenableBuilder(
       listenable: _authContext,
       builder: (context, _) {
+        if (_authContext.isLoading) {
+          return const LoadingScreen();
+        }
         if (_authContext.isAuthenticated) {
           return AppStack(authContext: _authContext);
         }

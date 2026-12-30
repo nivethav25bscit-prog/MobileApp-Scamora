@@ -78,21 +78,29 @@ class AuthContext extends ChangeNotifier {
 
   final AuthStorage _storage;
   ScamoraUser? _currentUser;
+  bool _isLoading = true;
 
   ScamoraUser? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
+  bool get isLoading => _isLoading;
 
   /// Restores any previously saved local session.
   Future<void> loadSession() async {
-    final raw = await _storage.read(_sessionKey);
-    if (raw == null || raw.isEmpty) return;
+    _isLoading = true;
+    notifyListeners();
 
     try {
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      _currentUser = ScamoraUser.fromJson(decoded);
-      notifyListeners();
+      final raw = await _storage.read(_sessionKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        _currentUser = ScamoraUser.fromJson(decoded);
+      }
     } catch (_) {
       await _storage.delete(_sessionKey);
+      _currentUser = null;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

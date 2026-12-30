@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,9 +7,11 @@ import 'package:scamora/context/auth_context.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_navigator.dart';
 import 'package:scamora/screens/home_screen.dart';
+import 'package:scamora/screens/loading_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
+import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 
 void main() {
@@ -68,10 +72,38 @@ void main() {
     expect(auth.currentUser?.email, 'alex@scamora.app');
   });
 
+  testWidgets('Shows LoadingScreen then AppStack when saved session exists', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryAuthStorage();
+    await storage.write(
+      'scamora_session',
+      jsonEncode({'name': 'Alex', 'email': 'alex@scamora.app'}),
+    );
+    final auth = AuthContext(storage: storage);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: ScamoraNavigator(authContext: auth),
+      ),
+    );
+
+    expect(find.byType(LoadingScreen), findsOneWidget);
+    expect(find.text('Checking session...'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppStack), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Welcome, Alex'), findsOneWidget);
+  });
+
   testWidgets('Full local auth flow: Register -> AppStack -> Logout -> Login', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ScamoraApp());
+    await tester.pumpAndSettle();
 
     expect(find.byType(AuthStack), findsOneWidget);
     expect(find.byType(WelcomeScreen), findsOneWidget);
