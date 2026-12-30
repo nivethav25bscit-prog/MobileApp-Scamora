@@ -3,6 +3,7 @@ import '../context/auth_context.dart';
 import '../data/scam_categories.dart';
 import '../theme/theme.dart';
 import '../widgets/scam_category_card.dart';
+import 'emergency_screen.dart';
 import 'message_checker_screen.dart';
 import 'quiz_screen.dart';
 import 'rights_screen.dart';
@@ -117,73 +118,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _openEmergencyHelpSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: ScamoraColors.deepNavy,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScamoraRadius.xl),
-        ),
-        side: BorderSide(color: ScamoraColors.dangerRed, width: 1),
+  void _openEmergencyScreen() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const EmergencyScreen(),
       ),
-      builder: (sheetContext) {
-        return Padding(
-          padding: const EdgeInsets.all(ScamoraSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.emergency_outlined,
-                    color: ScamoraColors.dangerRed,
-                    size: 28,
-                  ),
-                  const SizedBox(width: ScamoraSpacing.sm),
-                  Text(
-                    'Emergency Scam Response',
-                    style: ScamoraTypography.headlineMedium.copyWith(
-                      color: ScamoraColors.dangerRed,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: ScamoraSpacing.md),
-              const _EmergencyStepTile(
-                step: '1',
-                title: 'Freeze Financial Accounts',
-                description:
-                    'Call your bank immediately to block cards, UPI IDs, and net banking.',
-              ),
-              const SizedBox(height: ScamoraSpacing.sm),
-              const _EmergencyStepTile(
-                step: '2',
-                title: 'Report to Cybercrime Helpline',
-                description:
-                    'Dial 1930 or file an official complaint at cybercrime.gov.in.',
-              ),
-              const SizedBox(height: ScamoraSpacing.sm),
-              const _EmergencyStepTile(
-                step: '3',
-                title: 'Preserve All Evidence',
-                description:
-                    'Save transaction IDs, screenshots, caller numbers, and message logs.',
-              ),
-              const SizedBox(height: ScamoraSpacing.lg),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ScamoraColors.dangerRed,
-                  foregroundColor: ScamoraColors.midnightBlack,
-                ),
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                child: const Text('Close'),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 
@@ -651,7 +590,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: ScamoraRadius.button,
                     ),
                   ),
-                  onPressed: _openEmergencyHelpSheet,
+                  onPressed: _openEmergencyScreen,
                   icon: const Icon(Icons.emergency_outlined),
                   label: const Text('Emergency Help'),
                 ),
@@ -698,49 +637,6 @@ class _StatCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _EmergencyStepTile extends StatelessWidget {
-  const _EmergencyStepTile({
-    required this.step,
-    required this.title,
-    required this.description,
-  });
-
-  final String step;
-  final String title;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CircleAvatar(
-          radius: 13,
-          backgroundColor: ScamoraColors.dangerRed,
-          child: Text(
-            step,
-            style: ScamoraTypography.labelMedium.copyWith(
-              color: ScamoraColors.midnightBlack,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(width: ScamoraSpacing.sm + 4),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: ScamoraTypography.titleMedium),
-              const SizedBox(height: 2),
-              Text(description, style: ScamoraTypography.bodySmall),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

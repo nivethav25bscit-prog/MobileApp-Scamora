@@ -8,6 +8,7 @@ import 'package:scamora/data/quiz_questions.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_navigator.dart';
+import 'package:scamora/screens/emergency_screen.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/loading_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
@@ -192,7 +193,12 @@ void main() {
     await tester.ensureVisible(find.text('Emergency Help'));
     await tester.tap(find.text('Emergency Help'));
     await tester.pumpAndSettle();
-    expect(find.text('Emergency Scam Response'), findsOneWidget);
+    expect(find.byType(EmergencyScreen), findsOneWidget);
+    expect(find.text('Dial 1930 Immediately'), findsOneWidget);
+    expect(find.textContaining('cybercrime.gov.in'), findsOneWidget);
+    expect(find.text('Suspected Financial Fraud'), findsOneWidget);
+    expect(find.text('Account Compromise'), findsOneWidget);
+    expect(find.text('Identity Theft'), findsOneWidget);
   });
 
   testWidgets('QuizScreen tracks score, shows explanations, results, and retries', (
