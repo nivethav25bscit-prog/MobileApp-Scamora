@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../context/auth_context.dart';
 import '../theme/theme.dart';
 import '../utils/validation.dart';
 import '../widgets/scamora_primary_button.dart';
@@ -9,10 +10,12 @@ import 'login_screen.dart';
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
     super.key,
+    this.authContext,
     this.onLoginPressed,
     this.onRegisterSuccess,
   });
 
+  final AuthContext? authContext;
   final VoidCallback? onLoginPressed;
   final void Function(String name, String email)? onRegisterSuccess;
 
@@ -35,7 +38,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _acceptedTerms = false;
+  bool _isSubmitting = false;
   String? _termsError;
+  String? _authError;
 
   @override
   void dispose() {
@@ -70,7 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  void _handleRegister() {
+  Future<void> _handleRegister() async {
     FocusScope.of(context).unfocus();
     final isFormValid = _formKey.currentState?.validate() ?? false;
     if (!_acceptedTerms) {
@@ -89,6 +94,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (widget.authContext != null) {
+      setState(() {
+        _isSubmitting = true;
+        _authError = null;
+      });
+      final result = await widget.authContext!.register(
+        name: name,
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+        _authError = result.success ? null : result.errorMessage;
+      });
+      if (result.success) {
+        widget.onRegisterSuccess?.call(name, email);
+      }
+      return;
+    }
+
     if (widget.onRegisterSuccess != null) {
       widget.onRegisterSuccess!(name, email);
     } else {
@@ -359,12 +387,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                               ),
                             ],
+                            if (_authError != null) ...[
+                              const SizedBox(height: ScamoraSpacing.md),
+                              Container(
+                                padding: const EdgeInsets.all(ScamoraSpacing.sm + 4),
+                                decoration: BoxDecoration(
+                                  color: ScamoraColors.dangerRed.withValues(alpha: 0.12),
+                                  borderRadius: ScamoraRadius.button,
+                                  border: Border.all(
+                                    color: ScamoraColors.dangerRed,
+                                  ),
+                                ),
+                                child: Text(
+                                  _authError!,
+                                  style: ScamoraTypography.bodySmall.copyWith(
+                                    color: ScamoraColors.dangerRed,
+                                  ),
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: ScamoraSpacing.lg),
 
                             // Register button
                             ScamoraPrimaryButton(
-                              label: 'Register',
-                              onPressed: _handleRegister,
+                              label: _isSubmitting ? 'Creating account...' : 'Register',
+                              onPressed: _isSubmitting ? null : _handleRegister,
                             ),
                           ],
                         ),

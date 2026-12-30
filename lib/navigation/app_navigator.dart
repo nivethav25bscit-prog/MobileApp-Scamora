@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../context/auth_context.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/register_screen.dart';
@@ -20,10 +21,10 @@ abstract final class AppRoutes {
 class AuthStack extends StatelessWidget {
   const AuthStack({
     super.key,
-    required this.onAuthenticated,
+    required this.authContext,
   });
 
-  final void Function(String email) onAuthenticated;
+  final AuthContext authContext;
 
   @override
   Widget build(BuildContext context) {
@@ -35,24 +36,24 @@ class AuthStack extends StatelessWidget {
             return MaterialPageRoute<void>(
               settings: settings,
               builder: (navContext) => LoginScreen(
+                authContext: authContext,
                 onRegisterPressed: () {
                   Navigator.of(navContext).pushReplacementNamed(
                     AuthRoutes.register,
                   );
                 },
-                onLoginSuccess: (email, _) => onAuthenticated(email),
               ),
             );
           case AuthRoutes.register:
             return MaterialPageRoute<void>(
               settings: settings,
               builder: (navContext) => RegisterScreen(
+                authContext: authContext,
                 onLoginPressed: () {
                   Navigator.of(navContext).pushReplacementNamed(
                     AuthRoutes.login,
                   );
                 },
-                onRegisterSuccess: (_, email) => onAuthenticated(email),
               ),
             );
           case AuthRoutes.welcome:
@@ -78,12 +79,10 @@ class AuthStack extends StatelessWidget {
 class AppStack extends StatelessWidget {
   const AppStack({
     super.key,
-    required this.userEmail,
-    required this.onLogout,
+    required this.authContext,
   });
 
-  final String userEmail;
-  final VoidCallback onLogout;
+  final AuthContext authContext;
 
   @override
   Widget build(BuildContext context) {
@@ -96,8 +95,8 @@ class AppStack extends StatelessWidget {
             return MaterialPageRoute<void>(
               settings: settings,
               builder: (_) => HomeScreen(
-                userEmail: userEmail,
-                onLogout: onLogout,
+                user: authContext.currentUser!,
+                onLogout: () => authContext.logout(),
               ),
             );
         }
@@ -106,37 +105,49 @@ class AppStack extends StatelessWidget {
   }
 }
 
-/// Root navigator switching between AuthStack and AppStack.
+/// Root navigator switching between AuthStack and AppStack using AuthContext.
 class ScamoraNavigator extends StatefulWidget {
-  const ScamoraNavigator({super.key});
+  const ScamoraNavigator({
+    super.key,
+    this.authContext,
+  });
+
+  final AuthContext? authContext;
 
   @override
   State<ScamoraNavigator> createState() => _ScamoraNavigatorState();
 }
 
 class _ScamoraNavigatorState extends State<ScamoraNavigator> {
-  String? _authenticatedEmail;
+  late final AuthContext _authContext;
+  late final bool _ownsAuthContext;
 
-  void _handleAuthenticated(String email) {
-    setState(() {
-      _authenticatedEmail = email;
-    });
+  @override
+  void initState() {
+    super.initState();
+    _ownsAuthContext = widget.authContext == null;
+    _authContext = widget.authContext ?? AuthContext();
+    _authContext.loadSession();
   }
 
-  void _handleLogout() {
-    setState(() {
-      _authenticatedEmail = null;
-    });
+  @override
+  void dispose() {
+    if (_ownsAuthContext) {
+      _authContext.dispose();
+    }
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_authenticatedEmail != null) {
-      return AppStack(
-        userEmail: _authenticatedEmail!,
-        onLogout: _handleLogout,
-      );
-    }
-    return AuthStack(onAuthenticated: _handleAuthenticated);
+    return ListenableBuilder(
+      listenable: _authContext,
+      builder: (context, _) {
+        if (_authContext.isAuthenticated) {
+          return AppStack(authContext: _authContext);
+        }
+        return AuthStack(authContext: _authContext);
+      },
+    );
   }
 }

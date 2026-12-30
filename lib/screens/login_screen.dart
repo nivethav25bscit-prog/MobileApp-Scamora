@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../context/auth_context.dart';
 import '../theme/theme.dart';
 import '../utils/validation.dart';
 import '../widgets/scamora_primary_button.dart';
@@ -9,10 +10,12 @@ import 'register_screen.dart';
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
+    this.authContext,
     this.onRegisterPressed,
     this.onLoginSuccess,
   });
 
+  final AuthContext? authContext;
   final VoidCallback? onRegisterPressed;
   final void Function(String email, bool rememberMe)? onLoginSuccess;
 
@@ -29,6 +32,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   bool _rememberMe = false;
+  bool _isSubmitting = false;
+  String? _authError;
 
   @override
   void dispose() {
@@ -56,13 +61,36 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
 
     final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (widget.authContext != null) {
+      setState(() {
+        _isSubmitting = true;
+        _authError = null;
+      });
+      final result = await widget.authContext!.login(
+        email: email,
+        password: password,
+        rememberMe: _rememberMe,
+      );
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+        _authError = result.success ? null : result.errorMessage;
+      });
+      if (result.success) {
+        widget.onLoginSuccess?.call(email, _rememberMe);
+      }
+      return;
+    }
+
     if (widget.onLoginSuccess != null) {
       widget.onLoginSuccess!(email, _rememberMe);
     } else {
@@ -282,10 +310,30 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: ScamoraSpacing.lg),
 
+                            if (_authError != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(ScamoraSpacing.sm + 4),
+                                decoration: BoxDecoration(
+                                  color: ScamoraColors.dangerRed.withValues(alpha: 0.12),
+                                  borderRadius: ScamoraRadius.button,
+                                  border: Border.all(
+                                    color: ScamoraColors.dangerRed,
+                                  ),
+                                ),
+                                child: Text(
+                                  _authError!,
+                                  style: ScamoraTypography.bodySmall.copyWith(
+                                    color: ScamoraColors.dangerRed,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: ScamoraSpacing.md),
+                            ],
+
                             // Login button
                             ScamoraPrimaryButton(
-                              label: 'Login',
-                              onPressed: _handleLogin,
+                              label: _isSubmitting ? 'Signing in...' : 'Login',
+                              onPressed: _isSubmitting ? null : _handleLogin,
                             ),
                           ],
                         ),

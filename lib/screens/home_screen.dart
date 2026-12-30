@@ -1,15 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+import '../context/auth_context.dart';
 import '../theme/theme.dart';
 
 /// Initial authenticated screen inside AppStack.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
-    required this.userEmail,
+    required this.user,
     required this.onLogout,
   });
 
-  final String userEmail;
+  final ScamoraUser user;
   final VoidCallback onLogout;
 
   @override
@@ -53,12 +54,12 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: ScamoraSpacing.sm),
                     Text(
-                      'Welcome to Scamora',
+                      'Welcome, ${user.name}',
                       style: ScamoraTypography.headlineLarge,
                     ),
                     const SizedBox(height: ScamoraSpacing.xs),
                     Text(
-                      'Signed in as $userEmail',
+                      'Signed in as ${user.email}',
                       style: ScamoraTypography.bodyMedium,
                     ),
                   ],
